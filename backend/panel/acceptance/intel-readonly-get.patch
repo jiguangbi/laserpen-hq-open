@@ -1,0 +1,18 @@
+--- a/src/worker.js
++++ b/src/worker.js
+@@ -111,13 +111,13 @@
+  if (request.method === 'GET' && path === '/v1/tasks') {
+   requireRole(role, 'admin'); const limit = integer(url.searchParams.has('limit') ? Number(url.searchParams.get('limit')) : undefined, 20, 1, 50, 'limit');
+   const status = url.searchParams.get('status'); if (status !== null && !STATUSES.has(status)) fail(400, 'invalid_status');
+-  const after = url.searchParams.get('after') || ''; if (after) identifier(after, 'cursor'); await expire(env);
++  const after = url.searchParams.get('after') || ''; if (after) identifier(after, 'cursor');
+   const rows = await statement(env, 'SELECT * FROM intelligence_tasks WHERE id>? AND (? IS NULL OR status=?) ORDER BY id LIMIT ?', after, status, status, limit + 1).all();
+   const page = rows.results.slice(0, limit); return response(200, { tasks: page.map(publicTask), next_cursor: rows.results.length > limit ? page.at(-1).id : null });
+  }
+  const match = /^\/v1\/tasks\/([^/]+)$/.exec(path);
+  if (request.method === 'GET' && match) {
+-  const id = identifier(match[1], 'task_id'); await expire(env); const row = await task(env, id);
++  const id = identifier(match[1], 'task_id'); const row = await task(env, id);
+   if (!row) fail(404, 'task_not_found');
+   if (role === 'muse') { const owned = await statement(env, 'SELECT 1 AS owned FROM intelligence_claims WHERE agent_id=? AND task_id=? LIMIT 1', env.MUSE_AGENT_ID, id).first(); if (!owned || row.assigned_agent_id !== env.MUSE_AGENT_ID) fail(404, 'task_not_found'); }
+   return response(200, { task: publicTask(row) });

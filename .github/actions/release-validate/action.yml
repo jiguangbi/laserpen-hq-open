@@ -1,0 +1,40 @@
+name: Validate and build intelligence release
+description: Run the complete release preflight without production credentials
+inputs:
+  release_sha:
+    description: Expected candidate commit
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: |
+          candidate/backend/intelligence/package-lock.json
+          candidate/backend/panel/package-lock.json
+    - name: Install locked dependencies (no production secrets)
+      shell: bash
+      run: |
+        npm ci --prefix candidate/backend/intelligence
+        npm ci --prefix candidate/backend/panel
+    - name: Existing backend, proxy and release regressions
+      shell: bash
+      run: |
+        node candidate/backend/panel/scripts/assets.mjs
+        npm test --prefix candidate/backend/intelligence
+        npm test --prefix candidate/backend/panel
+        node --test candidate/release/test/*.test.mjs
+        (cd candidate && node --test backend/gateway/test/*.test.mjs release/ci/test/*.test.mjs)
+        node --check candidate/intelligence/panel.js
+        npm audit --audit-level=high --prefix candidate/backend/intelligence
+        npm audit --audit-level=high --prefix candidate/backend/panel
+    - name: Build immutable release artifact
+      shell: bash
+      env:
+        RELEASE_SHA: ${{ inputs.release_sha }}
+      run: |
+        test "$(git -C candidate rev-parse HEAD)" = "$RELEASE_SHA"
+        git -C candidate diff --exit-code -- . ':(exclude)release/evidence/migration-local.json'
+        node release/ci/build.mjs candidate "$RUNNER_TEMP/release-bundle" "$RELEASE_SHA"

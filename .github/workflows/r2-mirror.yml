@@ -1,0 +1,36 @@
+name: R2 source mirror
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r2-mirror-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      ENDPOINT: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: laserpen-source-mirror
+      # Only main writes production keys; any other ref writes to hq-test/
+      PREFIX: ${{ github.ref == 'refs/heads/main' && 'hq' || 'hq-test' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build archive
+        run: |
+          git archive --format=zip -o src.zip HEAD
+          SHA=$(git rev-parse HEAD); SHORT=$(git rev-parse --short=12 HEAD)
+          SUM=$(sha256sum src.zip | cut -d' ' -f1); SIZE=$(stat -c%s src.zip)
+          printf '{"repo":"%s","ref":"%s","commit":"%s","short":"%s","time":"%s","sha256":"%s","size":%s,"key":"%s/%s.zip"}\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$SHA" "$SHORT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$SUM" "$SIZE" "$PREFIX" "$SHORT" > latest.json
+          echo "SHORT=$SHORT" >> "$GITHUB_ENV"; cat latest.json
+      - name: Upload to R2
+        run: |
+          aws s3 cp src.zip "s3://$BUCKET/$PREFIX/$SHORT.zip" --endpoint-url "$ENDPOINT" --checksum-algorithm CRC32
+          aws s3 cp src.zip "s3://$BUCKET/$PREFIX/latest.zip" --endpoint-url "$ENDPOINT" --checksum-algorithm CRC32
+          aws s3 cp latest.json "s3://$BUCKET/$PREFIX/latest.json" --endpoint-url "$ENDPOINT" --content-type application/json --checksum-algorithm CRC32

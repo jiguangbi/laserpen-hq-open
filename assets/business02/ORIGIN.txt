@@ -1,0 +1,7 @@
+02号现代商务科技风二层样板，原创资产，2026-11-03。
+Blender 4.5.3 LTS 制作；没有复制参考图的图像纹理或商业游戏模型。
+可编辑源：studio-office-artlab/business02-output/business02-editable.blend
+合并优化源：studio-office-artlab/business02-output/business02-floor.blend
+制作脚本：studio-office-artlab/art-source/build_business02.py
+嵌入原创胡桃木纹、石材纹理与演示数据屏。
+本轮仅阶段A二层候选样板，一层暂保留旧版待视觉方向确认。

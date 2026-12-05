@@ -1,0 +1,40 @@
+name: Muse gateway (manual, paused)
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Approved current main SHA
+        required: true
+      confirmation:
+        description: DEPLOY_MUSE_GATEWAY_PAUSED
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: laserpen-intelligence-production
+  cancel-in-progress: false
+jobs:
+  gateway:
+    if: github.repository == 'jiguangbi/laserpen-hq-open' && github.ref == 'refs/heads/main' && github.actor == 'jiguangbi' && github.triggering_actor == 'jiguangbi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Gateway security tests without secrets
+        run: node --test backend/gateway/test/*.test.mjs
+      - name: Install only the private paused Muse gateway
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BOOTSTRAP_MUSE_BEARER: ${{ secrets.BOOTSTRAP_MUSE_BEARER }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_APPROVED_RELEASE_SHA: ${{ vars.CF_APPROVED_RELEASE_SHA }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: node backend/gateway/deploy.mjs

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../backend/panel/node_modules/wrangler/config-schema.json",
+  "name": "laserpen-hq-management-production",
+  "main": "../../backend/panel/src/worker.js",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "vars": {
+    "PANEL_ORIGIN": "https://hq.your-domain.example",
+    "ACCESS_ISSUER": "CONFIGURE_ACCESS_ISSUER",
+    "ACCESS_AUD": "CONFIGURE_ACCESS_APPLICATION_AUD",
+    "ADMIN_EMAILS": "admin@example.com",
+    "INTELLIGENCE_ORIGIN": "https://intel.service.internal",
+    "ENVIRONMENT": "production",
+    "INTELLIGENCE_TRANSPORT": "service_binding"
+  },
+  "ratelimits": [
+    {
+      "name": "PANEL_LIMITER",
+      "namespace_id": "93010",
+      "simple": {
+        "limit": 240,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "services": [
+    {
+      "binding": "INTELLIGENCE",
+      "service": "laserpen-hq-intel-production"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SCREEN_SNAPSHOTS",
+      "bucket_name": "laserpen-screen-snapshots"
+    }
+  ]
+}

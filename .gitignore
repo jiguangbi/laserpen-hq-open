@@ -1,0 +1,25 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Browser/member/runtime data and local archives
+*browser-state*.json
+*members-readable*.json
+*building-readable*.json
+*members-current*.json
+*departments-current*.json
+*layout-current*.json
+laserpen-live-state*.json
+**/laserpen-live-state*.json
+**/.local/
+*.zip
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+# Local hosting metadata
+.wrangler/

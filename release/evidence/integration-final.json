@@ -1,0 +1,16 @@
+{
+  "source_baseline": "PR9 3c5a90cae989a4bbbe1f7627f2488cf67b0f0d49",
+  "intentional_changes_vs_PR9": [
+    "README.md",
+    "backend/intelligence/src/security.js",
+    "backend/intelligence/src/worker.js",
+    "backend/panel/scripts/assets.mjs",
+    "backend/panel/src/worker.js"
+  ],
+  "art_files_unchanged": 41,
+  "app_world_index_and_frontend_unchanged_since_PR10": true,
+  "credential_pattern_hits_in_source": [],
+  "source_files_scanned": 137,
+  "real_cloud_data_read": false,
+  "note": "Pattern scan is not an absolute guarantee; no real credentials requested."
+}

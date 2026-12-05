@@ -1,0 +1,58 @@
+{
+  "environment": "local-isolated-source-and-independent-destination",
+  "real_cloud_data": false,
+  "source": {
+    "intelligence_tasks": {
+      "rows": 5,
+      "sha256": "911f62de3ef5c2ccb12d923447a2a3cdf1eacd4f9972aa14c6510783759cd963"
+    },
+    "intelligence_claims": {
+      "rows": 4,
+      "sha256": "0ac83fcc87cf2f1f56825fffd83c50ebb478b25e24baaf293793cb7c18c91be6"
+    },
+    "news_scans": {
+      "rows": 2,
+      "sha256": "0eaf9f5840490300f5f42868fc63665fe24bae71ef26bc6af7cd03546c5fa354"
+    },
+    "news_events": {
+      "rows": 7,
+      "sha256": "03c4219c6617730377262e1499481bef6dfa2edd5d6ee375ccceff1f48ddb6ab"
+    },
+    "news_sources": {
+      "rows": 7,
+      "sha256": "83c72e737c1932e7dafb364bcbb961d08628f29d36bbb391eba1236645addd05"
+    },
+    "news_dispatch_budget": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "destination_at_import": {
+    "intelligence_tasks": {
+      "rows": 5,
+      "sha256": "911f62de3ef5c2ccb12d923447a2a3cdf1eacd4f9972aa14c6510783759cd963"
+    },
+    "intelligence_claims": {
+      "rows": 4,
+      "sha256": "0ac83fcc87cf2f1f56825fffd83c50ebb478b25e24baaf293793cb7c18c91be6"
+    },
+    "news_scans": {
+      "rows": 2,
+      "sha256": "0eaf9f5840490300f5f42868fc63665fe24bae71ef26bc6af7cd03546c5fa354"
+    },
+    "news_events": {
+      "rows": 7,
+      "sha256": "03c4219c6617730377262e1499481bef6dfa2edd5d6ee375ccceff1f48ddb6ab"
+    },
+    "news_sources": {
+      "rows": 7,
+      "sha256": "83c72e737c1932e7dafb364bcbb961d08628f29d36bbb391eba1236645addd05"
+    },
+    "news_dispatch_budget": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "source_unchanged_after_destination_resumes": true,
+  "pending_task_resumed": true
+}

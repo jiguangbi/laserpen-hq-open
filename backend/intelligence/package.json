@@ -1,0 +1,19 @@
+{
+  "name": "laserpen-intelligence-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:loop": "node scripts/mock-muse.mjs",
+    "check": "node --check src/worker.js && node --check src/security.js && node --check src/researcher-handoff.js && node --check src/kol-topics.js && node --check src/kol-watchlist.js && node --check scripts/probe-machine-access.mjs && node --check scripts/hash-bearer.mjs",
+    "build": "wrangler deploy --dry-run --config wrangler.local.jsonc --outdir .local/build"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261103.0-beta",
+    "wrangler": "4.157.0"
+  }
+}

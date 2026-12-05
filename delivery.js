@@ -1,0 +1,3 @@
+const badge=document.createElement('button');badge.id='delivery-version';badge.style.cssText='font-size:10px;padding:7px;color:#92cab9';document.querySelector('.actions').prepend(badge);let loaded;
+async function check(){try{const b=await (await fetch('./build.json',{cache:'no-store'})).json();if(!loaded){loaded=b.id;badge.textContent='版本 '+loaded;badge.title=b.entry+'\n'+b.updated;document.documentElement.dataset.deliveryBuild=loaded}else if(b.id!==loaded){badge.textContent='新代码已就绪 · 点击刷新';badge.style.background='#324e45';badge.onclick=()=>location.reload()}}catch{badge.textContent='版本检查失败'}}
+check();setInterval(check,10000);

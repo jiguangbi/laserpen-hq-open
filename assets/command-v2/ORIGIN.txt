@@ -1,0 +1,7 @@
+LASERPEN 指挥中心原创模型
+制作工具：Blender 4.5.3 LTS，2026-11-03。
+可编辑源文件：studio-office-artlab/art-output/command-room.blend
+生成脚本：studio-office-artlab/art-source/build_command.py
+台体、人体工学座椅、屏幕框架、玻璃及灯具均为本项目原创建模；没有复制商业游戏资产。
+GLB 包含应用倒角后的网格、UV、内嵌原创屏幕纹理和glTF PBR材质。
+屏幕数据仅为演示纹理，不是真实监控数据。

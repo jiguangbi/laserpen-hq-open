@@ -1,0 +1,60 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "laserpen-intelligence-local",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "MUSE_AGENT_ID": "muse",
+    "LOCAL_TESTING": "1",
+    "ALLOWED_API_HOSTS": "localhost,127.0.0.1",
+    "ENVIRONMENT": "local",
+    "NEWS_SCAN_ENABLED": "0",
+    "NEWS_MANUAL_ENABLED": "0",
+    "NEWS_WEBHOOK_ENABLED": "0",
+    "NEWS_RESEARCH_DAILY_LIMIT": "3"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "intelligence-local-only",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "ratelimits": [
+    {
+      "name": "EDGE_GLOBAL_LIMITER",
+      "namespace_id": "91001",
+      "simple": {
+        "limit": 1200,
+        "period": 60
+      }
+    },
+    {
+      "name": "EDGE_IP_LIMITER",
+      "namespace_id": "91002",
+      "simple": {
+        "limit": 150,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *",
+      "*/20 * * * *"
+    ]
+  }
+}

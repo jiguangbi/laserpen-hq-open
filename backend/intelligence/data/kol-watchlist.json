@@ -1,0 +1,152 @@
+{
+ "version": "example-v1",
+ "note": "Example watchlist only. Replace with your own accounts before production use. Do not commit a real production list.",
+ "threshold_distinct_kols": 10,
+ "window_hours": 24,
+ "accounts": [
+  {
+   "handle": "example_user_01",
+   "display_name": "Example User 01",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_02",
+   "display_name": "Example User 02",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_03",
+   "display_name": "Example User 03",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_04",
+   "display_name": "Example User 04",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_05",
+   "display_name": "Example User 05",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_06",
+   "display_name": "Example User 06",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_07",
+   "display_name": "Example User 07",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_08",
+   "display_name": "Example User 08",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_09",
+   "display_name": "Example User 09",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_10",
+   "display_name": "Example User 10",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_11",
+   "display_name": "Example User 11",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_12",
+   "display_name": "Example User 12",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_13",
+   "display_name": "Example User 13",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_14",
+   "display_name": "Example User 14",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_15",
+   "display_name": "Example User 15",
+   "followers": 0,
+   "language": "en",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  },
+  {
+   "handle": "example_user_16",
+   "display_name": "Example User 16",
+   "followers": 0,
+   "language": "zh",
+   "category": "example",
+   "last_post_date": "1970-01-01",
+   "reason": "example placeholder only; replace with your own list"
+  }
+ ]
+}

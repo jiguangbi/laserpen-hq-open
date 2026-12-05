@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>人物模型预览</title><style>body{margin:0;background:#1a2230;color:#dde;font:13px system-ui}canvas{display:block;width:100vw;height:100vh}#ui{position:fixed;left:10px;top:10px}button{margin:2px}</style></head><body><div id="ui"><button data-c="idle">站立</button><button data-c="walk">行走</button><button data-c="sit">坐姿</button><button data-c="typing">打字</button></div><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';import {OrbitControls} from './vendor/OrbitControls.js';import {RoomEnvironment} from './vendor/jsm/environments/RoomEnvironment.js';
+import {createCharacter} from './architecture/people/characters.js';
+const members=JSON.parse(localStorage.getItem('studio-members')||'null')||[{id:0,name:'工作室',role:'CEO',dept:0,status:'working'},{id:1,name:'消息助手',role:'情报员',dept:1},{id:2,name:'查询',role:'研究员',dept:1},{id:3,name:'交易助手',role:'策略分析',dept:2},{id:4,name:'市场观察',role:'数据分析',dept:2},{id:5,name:'自动化',role:'巡检工程师',dept:3},{id:6,name:'脚本助手',role:'开发工程师',dept:3},{id:7,name:'灵感编辑',role:'内容策划',dept:4},{id:8,name:'算力管家',role:'运维工程师',dept:5},{id:9,name:'接待助手',role:'工作助理',dept:0}];
+const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});r.setPixelRatio(devicePixelRatio);r.setSize(innerWidth,innerHeight,false);r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;
+const s=new T.Scene();s.background=new T.Color('#2a3444');s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new T.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);cam.position.set(0,1.6,9);const oc=new OrbitControls(cam,r.domElement);oc.target.set(0,.9,0);oc.update();
+const sun=new T.DirectionalLight('#fff3e0',2.2);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:5,bottom:-2});s.add(sun,new T.HemisphereLight('#dfe8ff','#3a3030',.8));
+const floor=new T.Mesh(new T.PlaneGeometry(30,10),new T.MeshStandardMaterial({color:'#8a7a68',roughness:.7}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
+const seat=new T.MeshStandardMaterial({color:'#2a2f38'});
+const people=members.slice(0,10).map((m,i)=>{const c=createCharacter(m,i);c.root.position.x=(i-4.5)*.75;s.add(c.root);const ch=new T.Mesh(new T.BoxGeometry(.5,.08,.5),seat);ch.position.set(0,.48,-.02);ch.visible=false;c.root.add(ch);c.chair=ch;c.play('idle',0);return c});
+window.setClip=(n,f=.5)=>people.forEach(p=>{p.play(n,f);p.chair.visible=n==='sit'||n==='typing'});document.querySelectorAll('button').forEach(b=>b.onclick=()=>setClip(b.dataset.c));
+window.view=(p,t)=>{cam.position.set(...p);oc.target.set(...t);oc.update()};window.advance=t=>people.forEach(p=>p.mixer.update(t));
+const clock=new T.Clock();(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!window.frozen)people.forEach(p=>p.mixer.update(dt));r.render(s,cam)})();
+</script></body></html>

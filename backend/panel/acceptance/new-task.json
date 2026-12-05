@@ -1,0 +1,7 @@
+{
+  "id": "muse-mobile-acceptance-20261105-01",
+  "title": "联通验收：Cloudflare 官方限流说明核对",
+  "prompt": "这是一条独立联通验收研究任务，不要修改任何已有任务。仅阅读 Cloudflare 官方 Workers Rate Limiting 文档 https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/ ，用简体中文写一份 300–600 字报告，说明节点计数与全球计数的区别、period 支持值、近似计数的限制；列出访问日期与至少一个官方来源 URL。不得涉及交易执行、钱包、密钥、VPS 或账户配置。若无法访问官方资料，应通过现有失败提交接口明确回传原因，不编造来源。请在领取后 15 分钟内完成，使用领取返回的 claim_id 与 lease_token 按现有接口回传。",
+  "lease_seconds": 3600,
+  "max_attempts": 1
+}

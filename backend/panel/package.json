@@ -1,0 +1,1 @@
+{"name":"laserpen-intelligence-panel","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","preview":"node scripts/preview.mjs","build":"node scripts/assets.mjs && wrangler deploy --dry-run --config wrangler.jsonc --outdir .local/build"},"dependencies":{"jose":"6.1.3"},"devDependencies":{"miniflare":"5.20261103.0-beta","wrangler":"4.157.0"}}

@@ -1,0 +1,7 @@
+{
+  "credential_pattern_hits_in_source": [],
+  "scope_files": 131,
+  "static_assets_http_checked": 52,
+  "hash_errors": [],
+  "note": "Pattern scan is not a guarantee of absence; real secrets were not requested or read."
+}

@@ -1,0 +1,37 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {harness,claim,completion} from './harness.mjs';
+import {scheduleNews,importNews,parseNews,reserveResearchWake,reserveDailyBudget} from '../src/news.js';
+const event=(sources=['https://example.com/original'])=>({event_key:'ethereum-upgrade-2026',title:'以太坊升级',summary_zh:'本地合成新闻，仅用于测试。',news_at:100,priority:'P0',project_tags:['Ethereum'],verified:'confirmed',sources});
+async function local(t){const h=await harness();t.after(()=>h.close());return h;}
+test('disabled scanner and webhook consume nothing; enabling webhook still fails closed',async t=>{const h=await local(t);await scheduleNews(h.env);assert.equal((await h.request('/v1/tasks')).data.tasks.length,0);assert.equal(await reserveResearchWake({},'2026-11-05'),false);await assert.rejects(reserveResearchWake({NEWS_WEBHOOK_ENABLED:'1'},'2026-11-05'));});
+test('concurrent schedule is idempotent and one outstanding scan suppresses later slots',async t=>{const h=await local(t);const env={...h.env,DB:h.db,NEWS_SCAN_ENABLED:'1'};await Promise.all(Array.from({length:10},()=>scheduleNews(env,1200000)));await scheduleNews(env,2400000);const tasks=(await h.request('/v1/tasks')).data.tasks;assert.equal(tasks.length,1);assert.equal(tasks[0].max_attempts,1);assert.equal(tasks[0].lease_seconds,900);});
+test('Muse unchanged result API -> import -> merge cross-round sources -> filters; GET stays readonly',async t=>{const h=await local(t),env={...h.env,DB:h.db,NEWS_SCAN_ENABLED:'1'};
+ for(let round=1;round<=2;round++){await scheduleNews(env,round*1200000);const lease=(await claim(h,'news-claim-'+round)).data;const d={events:[event(['https://example.com/source-'+round])],usage:{input_tokens:20,output_tokens:50,estimated_cost_usd:0.001,cost_basis:'self-reported estimate'}};assert.equal((await h.request('/v1/tasks/'+lease.task.id+'/result',{role:'muse',method:'POST',body:completion(lease,JSON.stringify(d))})).status,200);await importNews(env);await importNews(env);}
+ const r=await h.request('/v1/news?priority=P0&project=Ethereum&since=0');assert.equal(r.status,200);assert.equal(r.data.news.length,1);assert.equal(r.data.news[0].sources.length,2);assert.equal((await h.request('/v1/news?priority=P2')).data.news.length,0);
+ const before=(await h.db.prepare('SELECT * FROM news_events').all()).results;await h.request('/v1/news');assert.deepEqual((await h.db.prepare('SELECT * FROM news_events').all()).results,before);
+ assert.equal((await h.request('/v1/news',{role:'muse'})).status,403);assert.equal((await h.request('/v1/news/context',{role:'muse'})).status,200);assert.equal((await h.request('/v1/news/scans')).data.scans.length,2);
+});
+test('malformed report quarantined, original task kept and next scan allowed',async t=>{const h=await local(t),env={...h.env,DB:h.db,NEWS_SCAN_ENABLED:'1'};await scheduleNews(env,1200000);const lease=(await claim(h,'bad-news')).data;await h.request('/v1/tasks/'+lease.task.id+'/result',{role:'muse',method:'POST',body:completion(lease,'not JSON')});await importNews(env);assert.equal((await h.request('/v1/tasks/'+lease.task.id)).data.task.status,'completed');assert.equal((await h.request('/v1/news/scans')).data.scans[0].ingest_error,'invalid_news_report');await scheduleNews(env,2400000);assert.equal((await h.request('/v1/tasks')).data.tasks.length,2);});
+test('validation rejects duplicate keys, unsafe sources, false metrics and invalid priorities',()=>{for(const events of [[event(),event()],[{...event(),sources:['http://example.com']}],[{...event(),priority:'P3'}]])assert.throws(()=>parseNews(JSON.stringify({events})));assert.throws(()=>parseNews(JSON.stringify({events:[],usage:{estimated_cost_usd:-1}})));assert.deepEqual(parseNews('{"events":[]}').events,[]);});
+
+test('future budget is atomic, hard capped at three and configurable downward',async t=>{const h=await local(t);const env={DB:h.db};const r=await Promise.all(Array.from({length:10},()=>reserveDailyBudget(env,'2026-11-05')));assert.equal(r.filter(Boolean).length,3);assert.equal(await reserveDailyBudget({...env,NEWS_RESEARCH_DAILY_LIMIT:'0'},'2026-11-06'),false);await assert.rejects(reserveDailyBudget({...env,NEWS_RESEARCH_DAILY_LIMIT:'4'},'2026-11-06'));});
+
+test('maintenance and news crons cooperate; claim retries do not add attempts or tasks',async t=>{
+ const {default:worker}=await import('../src/worker.js');const h=await local(t);const env={...h.env,DB:h.db,NEWS_SCAN_ENABLED:'1'};
+ await Promise.all([worker.scheduled({cron:'*/5 * * * *',scheduledTime:1200000},env),worker.scheduled({cron:'*/20 * * * *',scheduledTime:1200000},env),worker.scheduled({cron:'*/20 * * * *',scheduledTime:1200000},env)]);
+ assert.equal((await h.request('/v1/tasks')).data.tasks.length,1);const a=await claim(h,'routine-single-flight'),b=await claim(h,'routine-single-flight');assert.equal(a.data.lease_token,b.data.lease_token);assert.equal(b.data.task.attempts,1);
+ await h.request('/v1/tasks/'+a.data.task.id+'/result',{role:'muse',method:'POST',body:completion(a.data,'{"events":[]}')});
+ await worker.scheduled({cron:'*/5 * * * *',scheduledTime:1500000},env);assert.ok((await h.request('/v1/news/scans')).data.scans[0].imported_at);assert.equal((await h.request('/v1/tasks')).data.tasks.length,1);
+ await worker.scheduled({cron:'*/20 * * * *',scheduledTime:2400000},env);assert.equal((await h.request('/v1/tasks')).data.tasks.length,2);
+});
+test('handoff JSON examples parse and original result envelope stays within API limits',async()=>{
+ const {readFile}=await import('node:fs/promises');const base=new URL('../../../docs/news-integration/examples/',import.meta.url);const report=JSON.parse(await readFile(new URL('report-format-only.json',base),'utf8'));const result=JSON.parse(await readFile(new URL('result-format-only.json',base),'utf8'));
+ assert.deepEqual(parseNews(result.report.markdown).events,report.events);assert.ok(result.report.markdown.length<=50000);assert.ok(new TextEncoder().encode(JSON.stringify(result)).length<=131072);assert.equal(result.report.sources.length,1);assert.match(result.report.markdown,/不是真实新闻/);
+});
+test('additive migration 0003 preserves pre-existing tasks, reports and claim journal',async t=>{
+ const {readFile}=await import('node:fs/promises');const h=await harness({}, {skipMigrations:true});t.after(()=>h.close());
+ for(const name of ['0001_intelligence.sql','0002_security_limits.sql']){const sql=await readFile(new URL('../migrations/'+name,import.meta.url),'utf8');for(const s of sql.replace(/--[^\n]*/g,'').split(/;(?=\s*(?:CREATE|$))/).map(x=>x.trim()).filter(Boolean))await h.db.prepare(s.endsWith(';')?s:s+';').run();}
+ await h.request('/v1/tasks',{method:'POST',body:{id:'existing-report',title:'旧记录',prompt:'仅本地升级测试',max_attempts:1,lease_seconds:900}});const lease=(await claim(h,'existing-claim')).data;await h.request('/v1/tasks/existing-report/result',{role:'muse',method:'POST',body:completion(lease)});
+ const capture=async()=>Promise.all(['intelligence_tasks','intelligence_claims'].map(async n=>(await h.db.prepare('SELECT * FROM '+n).all()).results));const before=await capture();const sql=await readFile(new URL('../migrations/0003_news.sql',import.meta.url),'utf8');await h.db.batch(sql.split(';').map(x=>x.trim()).filter(Boolean).map(x=>h.db.prepare(x)));
+ assert.deepEqual(await capture(),before);assert.equal((await h.db.prepare('SELECT COUNT(*) AS n FROM news_events').first()).n,0);assert.ok(await h.db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND name='intelligence_claim_journal'").first());
+});

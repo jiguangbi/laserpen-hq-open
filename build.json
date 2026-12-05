@@ -1,0 +1,8 @@
+{
+  "id": "immersive-v4",
+  "source": "LASERPEN HQ repository",
+  "runtime": "run_portable.py → http://127.0.0.1:8770/",
+  "entry": "全屏 3D 总部 · 部门工作区",
+  "updated": "2026-11-10",
+  "previous": "4346f89-ui3"
+}

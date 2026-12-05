@@ -1,0 +1,126 @@
+name: Intelligence production (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'bootstrap-paused (first creation) / deploy-panel-only / deploy-paused / pause / activate-scan'
+        type: choice
+        required: true
+        default: deploy-paused
+        options: [deploy-panel-only, bootstrap-paused, deploy-paused, pause, activate-scan]
+      release_sha:
+        description: 'Full reviewed main commit SHA (40 characters)'
+        type: string
+        required: true
+      confirmation:
+        description: 'DEPLOY_PANEL_ONLY / BOOTSTRAP_WORKERS_PAUSED / DEPLOY_PAUSED / PAUSE_NEW_TASKS / ACTIVATE_AFTER_MUSE_SWITCH'
+        type: string
+        required: true
+      muse_production_confirmed:
+        description: 'Activation only: Muse A was separately approved and switched to production'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: laserpen-intelligence-production
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'jiguangbi/laserpen-hq-open' && github.actor == 'jiguangbi' && github.triggering_actor == 'jiguangbi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.package.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check explicit manual approval and main ancestry
+        env:
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          MUSE_PRODUCTION_CONFIRMED: ${{ inputs.muse_production_confirmed }}
+          CF_APPROVED_RELEASE_SHA: ${{ vars.CF_APPROVED_RELEASE_SHA }}
+          CF_SCAN_ACTIVATION_APPROVED_SHA: ${{ vars.CF_SCAN_ACTIVATION_APPROVED_SHA }}
+        run: |
+          node --input-type=module - <<'JS'
+          import {manualGuard,assertMainAncestry} from './release/ci/manual-guard.mjs';
+          manualGuard(process.env);
+          assertMainAncestry(process.cwd(),process.env.RELEASE_SHA,process.env.GITHUB_SHA);
+          JS
+          git worktree add --detach candidate "$RELEASE_SHA"
+      - uses: ./.github/actions/release-validate
+        with:
+          release_sha: ${{ inputs.release_sha }}
+      - id: package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: intelligence-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-bundle
+          if-no-files-found: error
+          retention-days: 1
+  deploy:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'jiguangbi/laserpen-hq-open' && github.actor == 'jiguangbi' && github.triggering_actor == 'jiguangbi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recheck owner approval and latest main ancestry (no production secrets)
+        env:
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          MUSE_PRODUCTION_CONFIRMED: ${{ inputs.muse_production_confirmed }}
+          CF_APPROVED_RELEASE_SHA: ${{ vars.CF_APPROVED_RELEASE_SHA }}
+          CF_SCAN_ACTIVATION_APPROVED_SHA: ${{ vars.CF_SCAN_ACTIVATION_APPROVED_SHA }}
+        run: |
+          node --input-type=module - <<'JS'
+          import {manualGuard,assertMainAncestry} from './release/ci/manual-guard.mjs';
+          manualGuard(process.env);
+          assertMainAncestry(process.cwd(),process.env.RELEASE_SHA,process.env.GITHUB_SHA);
+          JS
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install pinned Pages CLI without production secrets or install hooks
+        run: npm ci --ignore-scripts --prefix backend/panel
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release-artifact
+      - name: Preflight, manual operation, health checks and code-only recovery
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DEPLOY_ACCESS_JWT: ${{ inputs.operation == 'deploy-paused' && secrets.DEPLOY_ACCESS_JWT || '' }}
+          BOOTSTRAP_MUSE_BEARER: ${{ inputs.operation == 'bootstrap-paused' && secrets.BOOTSTRAP_MUSE_BEARER || '' }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_INTEL_WORKER: ${{ vars.CF_INTEL_WORKER }}
+          CF_PANEL_WORKER: ${{ vars.CF_PANEL_WORKER }}
+          CF_TEST_WORKER: ${{ vars.CF_TEST_WORKER }}
+          CF_PRODUCTION_D1_ID: ${{ vars.CF_PRODUCTION_D1_ID }}
+          CF_TEST_D1_ID: ${{ vars.CF_TEST_D1_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+          CF_INTEL_ORIGIN: ${{ vars.CF_INTEL_ORIGIN }}
+          CF_ACCESS_APP_ID: ${{ vars.CF_ACCESS_APP_ID }}
+          CF_ACCESS_ISSUER: ${{ vars.CF_ACCESS_ISSUER }}
+          CF_ACCESS_AUD: ${{ vars.CF_ACCESS_AUD }}
+          CF_ADMIN_EMAIL: ${{ vars.CF_ADMIN_EMAIL }}
+          CF_APPROVED_RELEASE_SHA: ${{ vars.CF_APPROVED_RELEASE_SHA }}
+          CF_SCAN_ACTIVATION_APPROVED_SHA: ${{ vars.CF_SCAN_ACTIVATION_APPROVED_SHA }}
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          MUSE_PRODUCTION_CONFIRMED: ${{ inputs.muse_production_confirmed }}
+          RELEASE_ARTIFACT: ${{ runner.temp }}/release-artifact
+          WRANGLER_SEND_METRICS: 'false'
+        run: node release/ci/run.mjs

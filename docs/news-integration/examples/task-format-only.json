@@ -1,0 +1,17 @@
+{
+  "id": "news-scan-1494864",
+  "title": "Web3新闻扫描",
+  "prompt": "{\"kind\":\"web3_news_scan_v1\",\"instructions\":\"由Muse A执行Web3新闻扫描。Muse A成本不设额度限制，可充分检索与核实；禁止唤醒任何Grok研究员或Grok Bot、交易和自动发布。核对原始来源，转载合并，跨轮次同事件沿用event_key，先GET /v1/news/context核对最近事件。最多20条，中文摘要，P0重大/P1关注/P2普通，不确定标unconfirmed。将纯JSON作为现有report.markdown提交；sources仍遵守原API最多20个。无新闻events:[]，无法扫描提交failed。不猜测调用成本，未知填null。\",\"recent_events\":[],\"output\":{\"events\":[{\"event_key\":\"stable-event-id\",\"title\":\"标题\",\"summary_zh\":\"中文摘要\",\"news_at\":0,\"priority\":\"P1\",\"project_tags\":[\"项目\"],\"verified\":\"confirmed\",\"sources\":[\"https://example.com\"]}],\"usage\":{\"input_tokens\":null,\"output_tokens\":null,\"estimated_cost_usd\":null,\"cost_basis\":\"unknown\"}}}",
+  "assigned_agent_id": "muse",
+  "status": "pending",
+  "attempts": 0,
+  "max_attempts": 1,
+  "lease_seconds": 900,
+  "claim_id": null,
+  "lease_expires_at": null,
+  "failure_reason": null,
+  "created_at": 1793856838,
+  "updated_at": 1793856838,
+  "finished_at": null,
+  "result": null
+}

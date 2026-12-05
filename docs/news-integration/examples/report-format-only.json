@@ -1,0 +1,24 @@
+{
+  "events": [
+    {
+      "event_key": "format-example-not-real-news",
+      "title": "格式示例：不是真实新闻，禁止投递",
+      "summary_zh": "此项仅展示JSON结构，未执行任何新闻扫描，不得用于联通验收。真实报告必须由Muse A检索核实后填写。",
+      "news_at": 1793836800,
+      "priority": "P2",
+      "project_tags": [
+        "格式示例"
+      ],
+      "verified": "unconfirmed",
+      "sources": [
+        "https://example.com/format-only"
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "estimated_cost_usd": null,
+    "cost_basis": "unknown"
+  }
+}

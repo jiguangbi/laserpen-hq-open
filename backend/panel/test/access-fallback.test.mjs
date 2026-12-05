@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPair,SignJWT} from 'jose';
+import {authenticate} from '../src/auth.js';
+import {createHandler} from '../src/worker.js';
+const keys=await generateKeyPair('RS256');
+const env={ACCESS_ISSUER:'https://test.cloudflareaccess.com',ACCESS_AUD:'app',ADMIN_EMAILS:'owner@example.invalid',PANEL_ORIGIN:'https://hq.your-domain.example',PANEL_LIMITER:{limit:async()=>({success:true})}};
+const sign=(changes={},key=keys.privateKey)=>new SignJWT({email:'owner@example.invalid',type:'app',...changes}).setProtectedHeader({alg:'RS256'}).setIssuer(env.ACCESS_ISSUER).setAudience('app').setSubject('user').setIssuedAt().setExpirationTime(changes.exp??'1h').sign(key);
+const token=await sign();
+const req=headers=>new Request(env.PANEL_ORIGIN+'/api/intelligence/session',{headers});
+test('valid header and cookie both strictly authenticate',async()=>{for(const headers of [{'Cf-Access-Jwt-Assertion':token},{Cookie:'other=value; CF_Authorization='+token}])assert.equal((await authenticate(req(headers),env,keys.publicKey)).sub,'user');});
+test('missing expired forged wrong identity and duplicate cookies rejected',async()=>{const wrong=await generateKeyPair('RS256');for(const headers of [{},{Cookie:'CF_Authorization='+await sign({exp:1})},{Cookie:'CF_Authorization='+await sign({},wrong.privateKey)},{Cookie:'CF_Authorization='+await sign({email:'attacker@example.invalid'})},{Cookie:'CF_Authorization='+token+'; CF_Authorization='+token},{'Cf-Access-Jwt-Assertion':'forged',Cookie:'CF_Authorization='+token}])await assert.rejects(authenticate(req(headers),env,keys.publicKey));});
+test('native identity is checked but never bypasses JWT',async()=>{let called=false;const ctx={access:{aud:'app',getIdentity:async()=>{called=true;return {email:'owner@example.invalid'};}}};await authenticate(req({Cookie:'CF_Authorization='+token}),env,keys.publicKey,ctx);assert.ok(called);await assert.rejects(authenticate(req({}),env,keys.publicKey,ctx));await assert.rejects(authenticate(req({Cookie:'CF_Authorization='+token}),env,keys.publicKey,{access:{...ctx.access,aud:'wrong'}}));});
+test('session works with context and safe diagnostics never contain credentials',async()=>{const logs=[];const handler=createHandler({verify:(r,e,unused,ctx)=>authenticate(r,e,keys.publicKey,ctx),emit:x=>logs.push(x)});assert.equal((await handler(req({Cookie:'CF_Authorization='+token}),env,{})).status,200);const r=await handler(req({Cookie:'CF_Authorization=private-invalid-token'}),env,{});assert.equal(r.status,401);assert.equal(JSON.parse(logs[0]).auth_category,'jwt_verification_failed');assert.ok(!logs.join('').includes('private-invalid-token'));assert.ok(!logs.join('').includes(token));});
