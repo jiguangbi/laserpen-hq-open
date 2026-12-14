@@ -1,6 +1,8 @@
 # LASERPEN AI Headquarters · 激光笔 AI 总部大楼
 
-> Screenshot placeholders: add `docs/screenshots/overview.png` and `docs/screenshots/intel-room.png` here when you have them.
+![LASERPEN AI Headquarters, 2F executive floor, demo mode](docs/screenshots/overview.png)
+
+*The executive floor in demo mode (no live data).*
 
 **English** | [中文](#中文)
 
@@ -51,6 +53,10 @@ The headquarters is designed around Grok Bots: bots appear as staff, report stat
 ## Security notes
 
 No trading, wallet, VPS or agent credentials belong in this repo. Put secrets in Worker secrets / GitHub secrets. See `backend/intelligence/SECURITY.md`.
+
+## Contributing
+
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
